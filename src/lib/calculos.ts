@@ -2,7 +2,7 @@
 
 export type TipoCusto = "operacional" | "financeira" | "depreciacao";
 export interface CustoFixo { id: string; descricao: string; valor: number; tipo: TipoCusto }
-export interface Produto { id: string; nome: string; preco: number; insumos: number; embalagem: number; volume: number }
+export interface Produto { id: string; nome: string; preco: number; custo: number; volume: number }
 /** Percentuais em pontos (6 = 6%). */
 export interface Negocio { nome: string; custosFixos: CustoFixo[]; impostos: number; app: number; cartao: number; lucro: number }
 
@@ -26,21 +26,21 @@ export function custosFixos(n: Negocio) {
   };
 }
 
-export const percentualVariavel = (n: Negocio) => (n.impostos + n.app + n.cartao) / 100;
+export const percentualVariavel = (n: Negocio) => ((Number(n.impostos) || 0) + (Number(n.app) || 0) + (Number(n.cartao) || 0)) / 100;
 
 export interface Fatores { custo?: number; volume?: number; preco?: number }
 
 export function margemContribuicao(n: Negocio, produtos: Produto[], f: Fatores = {}) {
   const fc = f.custo ?? 1, fv = f.volume ?? 1, fp = f.preco ?? 1;
   const pv = percentualVariavel(n);
-  const base = produtos.map((p) => ({ ...p, preco: p.preco * fp, insumos: p.insumos * fc, embalagem: p.embalagem * fc, volume: p.volume * fv }));
+  const base = produtos.map((p) => ({ ...p, preco: (Number(p.preco) || 0) * fp, custo: (Number(p.custo) || 0) * fc, volume: (Number(p.volume) || 0) * fv }));
   const volumeTotal = base.reduce((s, p) => s + p.volume, 0);
   const linhas = base.map((p) => {
-    const cv = p.insumos + p.embalagem;
+    const cv = p.custo;
     const dv = p.preco * pv;
     const mcu = p.preco - cv - dv;
     return {
-      id: p.id, nome: p.nome, preco: p.preco, insumos: p.insumos, embalagem: p.embalagem, volume: p.volume,
+      id: p.id, nome: p.nome, preco: p.preco, volume: p.volume,
       cv, dv, mcu, mcp: p.preco > 0 ? mcu / p.preco : 0, mct: mcu * p.volume,
       mix: volumeTotal > 0 ? p.volume / volumeTotal : 0, receita: p.preco * p.volume,
     };
@@ -58,7 +58,7 @@ export type StatusPreco = "abaixo" | "adequado" | "acima";
 export function markup(n: Negocio, mc: MC) {
   const cf = custosFixos(n).total;
   const pctFixo = mc.receita > 0 ? cf / mc.receita : 0;
-  const soma = mc.pv + pctFixo + n.lucro / 100;
+  const soma = mc.pv + pctFixo + (Number(n.lucro) || 0) / 100;
   const divisor = 1 - soma;
   const possivel = divisor > 0;
   const multiplicador = possivel ? 1 / divisor : NaN;
@@ -152,7 +152,7 @@ export function geradorSemente(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-/** Box-Muller: transforma dois uniformes em uma normal padrão. */
+/** Box Muller: transforma dois uniformes em uma normal padrão. */
 export function boxMuller(u: () => number) {
   let u1 = u();
   while (u1 <= 0) u1 = u();
@@ -200,7 +200,7 @@ export function monteCarlo(neg: Negocio, produtos: Produto[], p: ParamMC) {
     const fc = Math.max(0, 1 + (p.dpCusto / 100) * boxMuller(rnd));
     const fv = Math.max(0, 1 + (p.dpVolume / 100) * boxMuller(rnd));
     const fp = Math.max(0, 1 + (p.dpPreco / 100) * boxMuller(rnd));
-    // Mix mantido: fatores aplicados igualmente a todos os produtos (custo = insumos + embalagem).
+    // Mix mantido: fatores aplicados igualmente a todos os produtos (custo variável por unidade).
     const receita = base.receita * fp * fv;
     const cv = base.cvTotal * fc * fv;
     const dv = receita * base.pv;

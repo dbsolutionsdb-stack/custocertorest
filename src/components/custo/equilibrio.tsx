@@ -12,7 +12,7 @@ export function AbaEquilibrio() {
   const peQ = pe.tipos.economico.qtd;
   return (
     <div className="space-y-6">
-      <TituloAba titulo="4. Ponto de Equilíbrio" sub="Margem de contribuição média ponderada pelo mix (vários produtos)." memoria="mem-pe" />
+      <TituloAba titulo="Ponto de equilíbrio" sub="Margem de contribuição média ponderada pelo mix (vários produtos)." memoria="mem-pe" />
       <div className="grid gap-4 md:grid-cols-4">
         <Numero rotulo="MC média ponderada" valor={brl(mc.mcMedia)} detalhe="por unidade" />
         <Numero rotulo="MC% média" valor={pct(mc.mcPercMedia)} />

@@ -32,5 +32,5 @@ use the editor.
 ## CustoCerto
 - All formulas live as pure functions in src/lib/calculos.ts; tabs and the Memória de Cálculo import them — so displayed results and the memory always match.
 - No backend/login/DB: state in React context (src/components/custo/estado.tsx), persisted to localStorage in try/catch — course requirement.
-- Single route (/) with in-page tabs; printing uses .no-print/.so-print classes in src/styles.css and prints the active tab — keeps print layout simple.
+- Single route (/) with in-app screens (inicio, assistente, painel, memoria) held in context state; the print button opens the Memória screen, opens every <details> section and prints it — whole memory prints at once.
 - Monte Carlo uses a seeded PRNG (mulberry32) + Box-Muller — reproducible classroom results.

@@ -8,11 +8,11 @@ export function AbaCenarios() {
   const { negocio: n, produtos, pCen, setPCen } = useEstado();
   const c = cenarios(n, produtos, pCen);
   const [pess, reg, otim] = c.lista;
-  const campos = [["custoPess", "Insumos e embalagem – pessimista"], ["custoOtim", "Insumos e embalagem – otimista"], ["volPess", "Volume – pessimista (opcional)"], ["volOtim", "Volume – otimista (opcional)"]] as const;
+  const campos = [["custoPess", "Custo variável no pessimista"], ["custoOtim", "Custo variável no otimista"], ["volPess", "Volume no pessimista (opcional)"], ["volOtim", "Volume no otimista (opcional)"]] as const;
   const linhas: { r: string; f: (x: (typeof c.lista)[number]) => string; est?: { media: number; desvio: number }; fe?: (x: number) => string }[] = [
     { r: "CV médio por unidade", f: (x) => brl(x.cvMedio) },
-    { r: `CV – ${produtos[0]?.nome ?? "1º produto"}`, f: (x) => brl(x.cvPrimeiro) },
-    { r: `MCu – ${produtos[0]?.nome ?? "1º produto"}`, f: (x) => brl(x.mcuPrimeiro) },
+    { r: `CV de ${produtos[0]?.nome ?? "1º produto"}`, f: (x) => brl(x.cvPrimeiro) },
+    { r: `MCu de ${produtos[0]?.nome ?? "1º produto"}`, f: (x) => brl(x.mcuPrimeiro) },
     { r: "MC média ponderada", f: (x) => brl(x.mcMedia) },
     { r: "MC% média", f: (x) => pct(x.mcPercMedia) },
     { r: "PE econômico (un)", f: (x) => inteiro(x.peQtd), est: c.estatisticas.peQtd, fe: n2 },
@@ -22,7 +22,7 @@ export function AbaCenarios() {
   const nome = n.nome || "o negócio";
   return (
     <div className="space-y-6">
-      <TituloAba titulo="5. Cenários" sub="Análise de variação de parâmetros (aula 14, slide 35)." memoria="mem-cen" />
+      <TituloAba titulo="Cenários" sub="Análise de variação de parâmetros (aula 14, slide 35)." memoria="mem-cen" />
       <Cartao titulo="Variações (%)">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {campos.map(([k, r]) => <label key={k} className="text-sm"><span className="mb-1 block font-medium">{r}</span><CampoNum aria-label={r} sufixo="%" valor={pCen[k]} onChange={(v) => setPCen({ ...pCen, [k]: v })} /></label>)}

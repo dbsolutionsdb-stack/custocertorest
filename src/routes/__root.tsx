@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CustoCerto – Simulador de Custos, Preço e Risco" },
+      { title: "CustoCerto: Simulador de Custos, Preço e Risco" },
       { name: "description", content: "Simulador de custeio variável, precificação, ponto de equilíbrio e Monte Carlo para negócios de alimentação." },
       
-      { property: "og:title", content: "CustoCerto – Simulador de Custos, Preço e Risco" },
+      { property: "og:title", content: "CustoCerto: Simulador de Custos, Preço e Risco" },
       { property: "og:description", content: "Simulador de custeio variável, precificação, ponto de equilíbrio e Monte Carlo para negócios de alimentação." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -96,8 +96,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

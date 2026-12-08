@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { margemContribuicao, type Negocio, type Produto, type ParamCenarios, type ParamMC, type ResultadoMC } from "@/lib/calculos";
-import { negocioExemplo, cardapioExemplo, cenariosExemplo, mcExemplo } from "@/lib/exemplo";
+import { negocioExemplo, cardapioExemplo, cenariosExemplo, mcExemplo, negocioVazio, cardapioVazio } from "@/lib/exemplo";
 
-export type Aba = "capa" | "negocio" | "cardapio" | "preco" | "pe" | "cenarios" | "mc" | "memoria";
+export type Aba = "inicio" | "assistente" | "painel" | "memoria";
 interface Estado {
   negocio: Negocio; setNegocio: (n: Negocio) => void;
   produtos: Produto[]; setProdutos: (p: Produto[]) => void;
@@ -11,10 +11,10 @@ interface Estado {
   resMC: ResultadoMC | null; setResMC: (r: ResultadoMC | null) => void;
   mc: ReturnType<typeof margemContribuicao>;
   aba: Aba; irPara: (a: Aba, ancora?: string) => void;
-  restaurar: () => void;
+  restaurar: () => void; criarDoZero: () => void;
 }
 const Ctx = createContext<Estado | null>(null);
-const CHAVE = "custocerto:v1";
+const CHAVE = "custocerto:v2";
 
 export function EstadoProvider({ children }: { children: ReactNode }) {
   const [negocio, setNegocio] = useState(negocioExemplo);
@@ -22,7 +22,7 @@ export function EstadoProvider({ children }: { children: ReactNode }) {
   const [pCen, setPCen] = useState(cenariosExemplo);
   const [pMC, setPMC] = useState(mcExemplo);
   const [resMC, setResMC] = useState<ResultadoMC | null>(null);
-  const [aba, setAba] = useState<Aba>("capa");
+  const [aba, setAba] = useState<Aba>("inicio");
   const [carregado, setCarregado] = useState(false);
 
   useEffect(() => {
@@ -48,13 +48,16 @@ export function EstadoProvider({ children }: { children: ReactNode }) {
   const irPara = (a: Aba, ancora?: string) => {
     setAba(a);
     setTimeout(() => {
-      if (ancora) document.getElementById(ancora)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const el = ancora ? document.getElementById(ancora) : null;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       else window.scrollTo({ top: 0 });
     }, 50);
   };
   const restaurar = () => { setNegocio(negocioExemplo()); setProdutos(cardapioExemplo()); setPCen(cenariosExemplo()); setPMC(mcExemplo()); setResMC(null); };
+  const criarDoZero = () => { setNegocio(negocioVazio()); setProdutos(cardapioVazio()); setResMC(null); setAba("assistente"); window.scrollTo({ top: 0 }); };
 
-  return <Ctx.Provider value={{ negocio, setNegocio, produtos, setProdutos, pCen, setPCen, pMC, setPMC, resMC, setResMC, mc, aba, irPara, restaurar }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ negocio, setNegocio, produtos, setProdutos, pCen, setPCen, pMC, setPMC, resMC, setResMC, mc, aba, irPara, restaurar, criarDoZero }}>{children}</Ctx.Provider>;
 }
 export function useEstado() { const c = useContext(Ctx); if (!c) throw new Error("EstadoProvider ausente"); return c; }
 export const novoId = () => Math.random().toString(36).slice(2, 9);

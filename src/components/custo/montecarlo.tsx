@@ -31,12 +31,12 @@ export function AbaMonteCarlo() {
   const nome = negocio.nome || "o negócio";
   return (
     <div className="space-y-6">
-      <TituloAba titulo="6. Simulação Monte Carlo" sub="Distribuições normais (Box-Muller) e padronização z (aulas 14 e 15)." memoria="mem-smc" />
+      <TituloAba titulo="Simulação Monte Carlo" sub="Distribuições normais (Box Muller) e padronização z (aulas 14 e 15)." memoria="mem-smc" />
       <Cartao titulo="Parâmetros">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-sm"><span className="mb-1 block font-medium">Nº de simulações (1.000 a 50.000)</span><CampoNum aria-label="Número de simulações" valor={pMC.n} onChange={(v) => setPMC({ ...pMC, n: v })} /></label>
           <label className="text-sm"><span className="mb-1 block font-medium">Semente do sorteio</span><CampoNum aria-label="Semente" valor={pMC.semente} onChange={(v) => setPMC({ ...pMC, semente: Math.round(v) })} /></label>
-          <label className="text-sm"><span className="mb-1 block font-medium">σ custo (insumos + embalagem)</span><CampoNum aria-label="Desvio custo" sufixo="%" valor={pMC.dpCusto} onChange={(v) => setPMC({ ...pMC, dpCusto: v })} /></label>
+          <label className="text-sm"><span className="mb-1 block font-medium">σ custo variável</span><CampoNum aria-label="Desvio custo" sufixo="%" valor={pMC.dpCusto} onChange={(v) => setPMC({ ...pMC, dpCusto: v })} /></label>
           <label className="text-sm"><span className="mb-1 block font-medium">σ volume vendido</span><CampoNum aria-label="Desvio volume" sufixo="%" valor={pMC.dpVolume} onChange={(v) => setPMC({ ...pMC, dpVolume: v })} /></label>
           <div className="text-sm">
             <span className="mb-1 flex items-center justify-between font-medium">σ preço de venda <Switch aria-label="Variar preço" checked={pMC.dpPreco > 0} onCheckedChange={(on) => setPMC({ ...pMC, dpPreco: on ? 5 : 0 })} /></span>
@@ -53,9 +53,9 @@ export function AbaMonteCarlo() {
             <Numero rotulo="Desvio padrão (σ)" valor={brl(r.sigma)} />
             <Numero rotulo="Mínimo / Máximo" valor={brl(r.min)} detalhe={`máximo ${brl(r.max)}`} />
             <Numero rotulo="Percentis 5% / 95%" valor={brl(r.p5)} detalhe={`P95 ${brl(r.p95)}`} />
-            <Numero rotulo="P(prejuízo) – simulação" valor={pct(r.probEmpirica)} detalhe={`${inteiro(r.prejuizos)} de ${inteiro(r.n)} meses`} tom="destaque" />
+            <Numero rotulo="P(prejuízo) pela simulação" valor={pct(r.probEmpirica)} detalhe={`${inteiro(r.prejuizos)} de ${inteiro(r.n)} meses`} tom="destaque" />
             <Numero rotulo="z = (0 − µ) / σ" valor={n2(r.z)} />
-            <Numero rotulo="P(prejuízo) – normal Φ(z)" valor={pct(r.probNormal)} tom="destaque" />
+            <Numero rotulo="P(prejuízo) pela normal Φ(z)" valor={pct(r.probNormal)} tom="destaque" />
             <Numero rotulo="Semente usada" valor={String(r.semente)} />
           </div>
           <Leitura>Em {inteiro(r.n)} meses simulados, {nome} teve prejuízo em <strong>{pct(r.probEmpirica)}</strong> deles. Pela aproximação normal, z = {n2(r.z)}, o que corresponde a <strong>{pct(r.probNormal)}</strong> de probabilidade.</Leitura>
