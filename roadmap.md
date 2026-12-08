@@ -6,3 +6,4 @@
 - [x] Criar a seção e a impressão do Plano de ação
 - [x] Incluir análises, regras e referências na Memória de cálculo
 - [x] Testar regras, textos, navegação e impressão
+- [x] Adaptar navegação, formulários, indicadores, tabelas e gráficos para celular e computador

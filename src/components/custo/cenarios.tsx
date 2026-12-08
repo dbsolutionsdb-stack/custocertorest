@@ -30,6 +30,7 @@ export function AbaCenarios() {
         </div>
       </Cartao>
       <Cartao>
+        <p className="mb-3 text-xs text-muted-foreground sm:hidden">Deslize a tabela para o lado para comparar os cenários.</p>
         <Tabela>
           <thead><tr><Th ajuda="Indicador recalculado separadamente em cada cenário.">Indicador</Th>{c.lista.map((x) => <Th key={x.nome} className="text-right" ajuda={`Cenário ${x.nome.toLowerCase()} com custo variado em ${n2((x.custo - 1) * 100)}% e volume em ${n2((x.volume - 1) * 100)}%.`}>{x.nome}</Th>)}<Th className="bg-muted text-right" ajuda="Soma dos três cenários dividida por três. Serve como centro de comparação, não como previsão mais provável.">Média</Th><Th className="bg-muted text-right" ajuda="Desvio padrão amostral dos três cenários. Quanto maior, mais distantes estão os resultados entre si.">Desvio padrão (amostral)</Th></tr></thead>
           <tbody>{linhas.map((l) => (
@@ -42,11 +43,11 @@ export function AbaCenarios() {
         <Leitura>No cenário pessimista, {nome} precisa vender <strong>{inteiro(pess.peQtd - reg.peQtd)} unidades a mais</strong> por mês ({inteiro(pess.peQtd)} contra {inteiro(reg.peQtd)}) para não ter prejuízo. No otimista, o mínimo cai para {inteiro(otim.peQtd)} unidades e o resultado do mês vai de {brl(pess.resultado)} a {brl(otim.resultado)}.</Leitura>
       )}
       <Cartao titulo="Ponto de equilíbrio econômico por cenário (un)">
-        <div className="h-72">
+        <div className="h-64 sm:h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={c.lista}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="nome" /><YAxis tickFormatter={(v: number) => inteiro(v)} />
+              <XAxis dataKey="nome" tick={{ fontSize: 11 }} /><YAxis width={40} tick={{ fontSize: 11 }} tickFormatter={(v: number) => inteiro(v)} />
               <Tooltip formatter={(v: number) => `${inteiro(v)} un`} />
               <Bar dataKey="peQtd" name="PE (un)" fill="var(--chart-1)" radius={[4, 4, 0, 0]} isAnimationActive={false}><LabelList dataKey="peQtd" position="top" formatter={(v: number) => inteiro(v)} /></Bar>
             </BarChart>

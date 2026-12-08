@@ -28,7 +28,7 @@ export function TelaAssistente() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 py-4">
       <div>
-        <div className="mb-2 flex justify-between text-sm font-bold"><span className={cn(passo === 1 ? "text-primary" : "text-muted-foreground")}>1. Seu negócio</span><span className={cn(passo === 2 ? "text-primary" : "text-muted-foreground")}>2. Seus produtos</span></div>
+        <div className="mb-2 grid grid-cols-2 gap-3 text-sm font-bold"><span className={cn(passo === 1 ? "text-primary" : "text-muted-foreground")}>1. Seu negócio</span><span className={cn("text-right", passo === 2 ? "text-primary" : "text-muted-foreground")}>2. Seus produtos</span></div>
         <div className="h-2 rounded-full bg-border"><div className="h-2 rounded-full bg-primary transition-all" style={{ width: passo === 1 ? "50%" : "100%" }} /></div>
       </div>
       {passo === 1 ? (
@@ -40,10 +40,10 @@ export function TelaAssistente() {
           <Cartao titulo={<span className="inline-flex items-center gap-1">Custos fixos mensais <Ajuda titulo="Custos fixos mensais">São os gastos que existem mesmo sem vender nada. Precisamos deles para saber quanto as vendas têm que cobrir no ponto de equilíbrio e para compor o markup. Ingredientes, embalagens e taxas por venda não entram aqui.</Ajuda></span>} acao={<span className="font-extrabold text-primary">{brl(custosFixos(n).total)}</span>}>
             <div className="space-y-2">
               {n.custosFixos.map((c, i) => (
-                <div key={c.id} className="grid grid-cols-[minmax(0,1fr)_8rem_10rem_auto] items-center gap-2">
-                  <input aria-label="Descrição" className={inputTxt} placeholder={exN.custosFixos[i]?.descricao ?? "Descrição"} value={c.descricao} onChange={(e) => setLinha(c.id, { descricao: e.target.value })} />
+                <div key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_auto] sm:rounded-none sm:border-0 sm:p-0">
+                  <input aria-label="Descrição" className={cn(inputTxt, "col-span-2 min-w-0 sm:col-span-1")} placeholder={exN.custosFixos[i]?.descricao ?? "Descrição"} value={c.descricao} onChange={(e) => setLinha(c.id, { descricao: e.target.value })} />
                   <CampoNum aria-label="Valor" placeholder={ph(exN.custosFixos[i]?.valor ?? 0)} valor={c.valor} onChange={(v) => setLinha(c.id, { valor: v })} />
-                  <select aria-label="Tipo" className="h-10 rounded-xl border border-input bg-card px-2 text-sm" value={c.tipo} onChange={(e) => setLinha(c.id, { tipo: e.target.value as TipoCusto })}>
+                  <select aria-label="Tipo" className="order-4 col-span-2 h-10 min-w-0 rounded-xl border border-input bg-card px-2 text-sm sm:order-none sm:col-span-1" value={c.tipo} onChange={(e) => setLinha(c.id, { tipo: e.target.value as TipoCusto })}>
                     <option value="operacional">operacional</option><option value="financeira">financeira</option><option value="depreciacao">depreciação</option>
                   </select>
                   <Button size="icon" variant="ghost" aria-label="Remover custo" onClick={() => set({ custosFixos: n.custosFixos.filter((x) => x.id !== c.id) })}><Trash2 className="size-4" /></Button>
@@ -60,11 +60,12 @@ export function TelaAssistente() {
               ))}
             </div>
           </Cartao>
-          <div className="flex justify-end"><Button size="lg" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }}>Próximo: produtos <ArrowRight className="size-4" /></Button></div>
+          <div className="flex justify-end"><Button size="lg" className="w-full sm:w-auto" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }}>Próximo: produtos <ArrowRight className="size-4" /></Button></div>
         </>
       ) : (
         <>
           <Cartao titulo={<span className="inline-flex items-center gap-1">Seus produtos <Ajuda titulo="Seus produtos">Cadastre o que você vende e o volume de um mês típico. O sistema calcula a margem de cada item, o mix, os preços sugeridos e o ponto de equilíbrio do conjunto.</Ajuda></span>}>
+            <p className="mb-3 text-xs text-muted-foreground sm:hidden">Deslize a tabela para o lado para preencher todos os campos.</p>
             <Tabela>
               <thead><tr>
                 <Th ajuda="Nome usado para identificar o produto nas tabelas, análises e ações.">Produto</Th>
@@ -84,9 +85,9 @@ export function TelaAssistente() {
             </Tabela>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => setProdutos([...produtos, { id: novoId(), nome: "", preco: NaN, custo: NaN, volume: NaN }])}><Plus className="size-4" /> Adicionar produto</Button>
           </Cartao>
-          <div className="flex justify-between">
-            <Button size="lg" variant="outline" onClick={() => setPasso(1)}><ArrowLeft className="size-4" /> Voltar</Button>
-            <Button size="lg" onClick={() => irPara("painel")}><Calculator className="size-4" /> Calcular</Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button size="lg" variant="outline" className="w-full px-3" onClick={() => setPasso(1)}><ArrowLeft className="size-4" /> Voltar</Button>
+            <Button size="lg" className="w-full px-3" onClick={() => irPara("painel")}><Calculator className="size-4" /> Calcular</Button>
           </div>
         </>
       )}

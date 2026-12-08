@@ -14,8 +14,8 @@ export function TelaInicio() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 py-6">
       <div>
-        <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight">Descubra quanto cobrar, quanto vender e qual o seu risco.</h1>
-        <p className="mt-2 text-lg text-muted-foreground">Custeio variável aplicado a negócios de alimentação · Contabilidade de Custos I, PRO3304, DEP/UFRN</p>
+        <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">Descubra quanto cobrar, quanto vender e qual o seu risco.</h1>
+        <p className="mt-2 text-base leading-7 text-muted-foreground sm:text-lg">Custeio variável aplicado a negócios de alimentação · Contabilidade de Custos I, PRO3304, DEP/UFRN</p>
       </div>
       <section>
         <h2 className="mb-4 text-2xl font-extrabold">Como usar</h2>

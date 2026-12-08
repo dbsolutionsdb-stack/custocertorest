@@ -9,15 +9,15 @@ function Formula({ f, termos, calc }: { f: string; termos: string; calc: ReactNo
     <div className="cartao border-b py-3 last:border-0">
       <div className="text-base font-extrabold text-primary">{f}</div>
       <div className="mt-1 text-sm text-muted-foreground">{termos}</div>
-      <div className="mt-2 rounded-xl bg-muted px-3 py-2 text-sm tabular-nums">{calc}</div>
+      <div className="mt-2 rounded-xl bg-muted px-3 py-2 text-sm tabular-nums [overflow-wrap:anywhere]">{calc}</div>
     </div>
   );
 }
 function Secao({ id, titulo, aula, children }: { id: string; titulo: string; aula: string; children: ReactNode }) {
   return (
     <details id={id} className="memoria-secao group scroll-mt-24 rounded-2xl bg-card shadow-suave">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5"><span className="text-lg font-extrabold">{titulo}</span><span className="text-xs font-semibold text-muted-foreground">{aula} <span className="ml-2 inline-block transition group-open:rotate-180">▾</span></span></summary>
-      <div className="px-6 pb-5">{children}</div>
+      <summary className="flex cursor-pointer list-none flex-col gap-2 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span className="min-w-0 text-lg font-extrabold">{titulo}</span><span className="shrink-0 text-xs font-semibold text-muted-foreground">{aula} <span className="ml-2 inline-block transition group-open:rotate-180">▾</span></span></summary>
+      <div className="min-w-0 px-4 pb-5 sm:px-6">{children}</div>
     </details>
   );
 }

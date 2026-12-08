@@ -1,6 +1,7 @@
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { analisarGraficoPE, analisarPE, classificarReferencia, curvaCVL, pontoEquilibrio } from "@/lib/calculos";
 import { brl, inteiro, n2, pct } from "@/lib/formato";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useEstado } from "./estado";
 import { Cartao, Numero, Tabela, Td, Th, TituloAba } from "./ui";
 import { EntendaSecao, VerAnalise } from "./explicacoes";
@@ -11,6 +12,7 @@ export function AbaEquilibrio() {
   const pe = pontoEquilibrio(n, mc);
   const curva = curvaCVL(n, mc);
   const peQ = pe.tipos.economico.qtd;
+  const mobile = useIsMobile();
   return (
     <div className="space-y-6">
       <TituloAba titulo="Ponto de equilíbrio" sub="Margem de contribuição média ponderada pelo mix de produtos." memoria="mem-pe" acao={<><EntendaSecao titulo="Ponto de equilíbrio" mostra="O mínimo de vendas para cobrir os gastos, em reais e unidades, com três visões de custo." importancia="Mostra a meta mínima e a folga atual, ajudando a decidir volume, estrutura de custos e caixa." calculo="O operacional exclui juros. O econômico inclui todos os fixos. O financeiro exclui depreciação. Todos usam a MC média do mix atual." aula="Aula 14: análise do ponto de equilíbrio e relação custo, volume e lucro." /><VerAnalise analise={analisarPE(n, mc)} /></>} />
@@ -26,12 +28,12 @@ export function AbaEquilibrio() {
         ))}
       </div>
       <Cartao titulo="Receita × custo total (custo fixo econômico + variáveis)">
-        <div className="h-80">
+        <div className="h-64 sm:h-80">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={curva}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="volume" type="number" domain={[0, "dataMax"]} tickFormatter={(v: number) => inteiro(v)} tick={{ fontSize: 11 }} />
-              <YAxis tickFormatter={(v: number) => brl(v).replace(",00", "")} width={95} tick={{ fontSize: 11 }} />
+              <XAxis dataKey="volume" type="number" domain={[0, "dataMax"]} tickFormatter={(v: number) => inteiro(v)} tick={{ fontSize: 11 }} minTickGap={18} />
+              <YAxis tickFormatter={(v: number) => mobile ? `R$ ${inteiro(v / 1000)} mil` : brl(v).replace(",00", "")} width={mobile ? 62 : 95} tick={{ fontSize: 11 }} />
               <Tooltip formatter={(v: number) => brl(v)} labelFormatter={(v: number) => `${inteiro(v)} un`} />
               <Legend />
               <Line dataKey="receita" name="Receita total" stroke="var(--chart-1)" strokeWidth={2} dot={false} isAnimationActive={false} />
@@ -43,6 +45,7 @@ export function AbaEquilibrio() {
         <div className="no-print mt-4 flex justify-end"><VerAnalise analise={analisarGraficoPE(n, mc)} /></div>
       </Cartao>
       <Cartao titulo="PE por produto (quantidade mínima, arredondada para cima)">
+        <p className="mb-3 text-xs text-muted-foreground sm:hidden">Deslize a tabela para o lado para ver os três pontos de equilíbrio.</p>
         <Tabela>
           <thead><tr>
             <Th ajuda="Produto considerado no mix de vendas.">Produto</Th>

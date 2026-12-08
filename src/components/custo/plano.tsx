@@ -31,9 +31,9 @@ export function SecaoPlanoAcao() {
   };
   return (
     <section id="sec-plano" className="scroll-mt-32 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 className="text-2xl font-extrabold">Plano de ação</h2><p className="text-muted-foreground">Próximos passos priorizados pelos números do seu negócio.</p></div>
-        {acoes && <Button className="no-print" variant="outline" onClick={imprimirPlano}><Printer className="size-4" /> Imprimir plano de ação</Button>}
+      <div className="grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="min-w-0"><h2 className="text-2xl font-extrabold">Plano de ação</h2><p className="text-muted-foreground">Próximos passos priorizados pelos números do seu negócio.</p></div>
+        {acoes && <Button className="no-print w-full sm:w-auto" variant="outline" onClick={imprimirPlano}><Printer className="size-4" /> Imprimir plano de ação</Button>}
       </div>
       {!acoes ? (
         <div className="rounded-2xl bg-card p-8 text-center shadow-suave">

@@ -27,15 +27,15 @@ export function TelaPainel() {
   const Linha = ({ r, v, forte }: { r: string; v: number; forte?: boolean }) => <tr className={cn(forte && "font-extrabold")}><Td>{r}</Td><Td num className={cn(forte && v < 0 && "text-destructive")}>{brl(v)}</Td></tr>;
   return (
     <div className="space-y-12">
-      <div className="no-print sticky top-16 z-10 -mx-2 flex flex-wrap items-center gap-2 bg-background/90 px-2 py-2 backdrop-blur">
-        {secoes.map(([id, r]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })} className="rounded-full bg-card px-4 py-1.5 text-sm font-bold shadow-suave hover:text-primary">{r}</button>)}
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={() => irPara("assistente")}><Pencil className="size-4" /> Editar dados</Button>
+      <div className="no-print sticky top-16 z-10 -mx-2 flex flex-nowrap items-center gap-2 overflow-x-auto bg-background/95 px-2 py-2 backdrop-blur sm:flex-wrap sm:overflow-visible">
+        {secoes.map(([id, r]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })} className="shrink-0 whitespace-nowrap rounded-full bg-card px-4 py-1.5 text-sm font-bold shadow-suave hover:text-primary">{r}</button>)}
+        <Button size="sm" variant="ghost" className="shrink-0 sm:ml-auto" onClick={() => irPara("assistente")}><Pencil className="size-4" /> Editar dados</Button>
       </div>
 
       <section id="sec-resumo" className="ocultar-no-plano scroll-mt-32">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><h1 className="mb-1 text-3xl font-extrabold">{n.nome || "Seu negócio"}</h1><p className="text-muted-foreground">Resumo do mês com os dados atuais.</p></div>
-          <div className="no-print flex flex-wrap items-center gap-3"><EntendaSecao titulo="Resumo do negócio" mostra="Faturamento, margem de contribuição, resultado, ponto de equilíbrio e folga das vendas em uma visão única." importancia="Estes números mostram se as vendas atuais cobrem todos os gastos e quanta folga existe antes do prejuízo." calculo="Entram preços, volumes, custos variáveis, impostos, taxas, custos fixos, depreciação e juros. Não há estoque inicial ou final." aula="Aulas 14 e 16: ponto de equilíbrio, relação CVL e margem de contribuição." /><VerAnalise analise={analisarResumo(n, mc)} /></div>
+        <div className="mb-5 grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap sm:justify-between">
+          <div className="min-w-0"><h1 className="mb-1 break-words text-2xl font-extrabold sm:text-3xl">{n.nome || "Seu negócio"}</h1><p className="text-muted-foreground">Resumo do mês com os dados atuais.</p></div>
+          <div className="no-print flex min-w-0 flex-wrap items-center gap-3"><EntendaSecao titulo="Resumo do negócio" mostra="Faturamento, margem de contribuição, resultado, ponto de equilíbrio e folga das vendas em uma visão única." importancia="Estes números mostram se as vendas atuais cobrem todos os gastos e quanta folga existe antes do prejuízo." calculo="Entram preços, volumes, custos variáveis, impostos, taxas, custos fixos, depreciação e juros. Não há estoque inicial ou final." aula="Aulas 14 e 16: ponto de equilíbrio, relação CVL e margem de contribuição." /><VerAnalise analise={analisarResumo(n, mc)} /></div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Numero rotulo="Faturamento estimado" valor={brl(mc.receita)} ajuda={`Soma de preço × volume de todos os produtos. Hoje são ${brl(mc.receita)}. Como referência interna, o PE econômico exige ${brl(pe.tipos.economico.valor)} em vendas.`} />
@@ -50,7 +50,8 @@ export function TelaPainel() {
       <section id="sec-preco" className="ocultar-no-plano scroll-mt-32 space-y-4">
         <TituloAba titulo="Preço e margem" sub={mk.possivel ? `Markup multiplicador ${mk.multiplicador.toFixed(2).replace(".", ",")} sobre o custo variável.` : "Markup sobre o custo variável."} memoria="mem-markup" acao={<><EntendaSecao titulo="Preço e margem" mostra="Margem unitária e total, CMV, preço sugerido e comparação entre custeio variável e absorção." importancia="Ajuda a escolher preços e produtos prioritários sem confundir rateio contábil com contribuição real." calculo="Entram preço, custo variável, taxas sobre a venda, volume e custos fixos no markup. Juros não entram no rateio da absorção." aula="Aula 16: margem de contribuição, mix e formação de preços. Comparação com custeio por absorção." /><VerAnalise analise={analisarPreco(n, mc)} /></>} />
         <Cartao>
-          {!mk.possivel && <div className="mb-4 flex items-center gap-3 rounded-xl bg-destructive/10 p-4 text-destructive"><AlertTriangle className="size-5" />Markup impossível: a soma das taxas ({pct(mk.soma)}) é maior ou igual a 100%.</div>}
+          {!mk.possivel && <div className="mb-4 flex items-center gap-3 rounded-xl bg-destructive/10 p-4 text-destructive"><AlertTriangle className="size-5 shrink-0" />Markup impossível: a soma das taxas ({pct(mk.soma)}) é maior ou igual a 100%.</div>}
+          <p className="mb-3 text-xs text-muted-foreground sm:hidden">Deslize a tabela para o lado para comparar todos os indicadores.</p>
           <Tabela>
             <thead><tr>
               <Th ajuda="Item cadastrado no cardápio. O mix considera o volume mensal informado.">Produto</Th>
@@ -95,7 +96,7 @@ export function TelaPainel() {
       <section id="sec-pe" className="ocultar-no-plano scroll-mt-32"><AbaEquilibrio /></section>
 
       <section id="sec-risco" className="ocultar-no-plano scroll-mt-32">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-extrabold">Risco</h2><EntendaSecao titulo="Risco" mostra="Cenários definidos por você e muitos meses simulados com variações de custo, volume e preço." importancia="Ajuda a preparar metas e caixa para resultados diferentes do esperado, em vez de olhar apenas uma previsão." calculo="Cenários usam suas variações. Monte Carlo usa distribuições normais, semente editável e todos os custos fixos econômicos. O mix de produtos é mantido." aula="Aulas 14 e 15: análise de parâmetros, simulação Monte Carlo e padronização z." /></div>
+        <div className="mb-3 grid grid-cols-1 items-center gap-3 sm:flex sm:flex-wrap sm:justify-between"><h2 className="min-w-0 text-2xl font-extrabold">Risco</h2><EntendaSecao titulo="Risco" mostra="Cenários definidos por você e muitos meses simulados com variações de custo, volume e preço." importancia="Ajuda a preparar metas e caixa para resultados diferentes do esperado, em vez de olhar apenas uma previsão." calculo="Cenários usam suas variações. Monte Carlo usa distribuições normais, semente editável e todos os custos fixos econômicos. O mix de produtos é mantido." aula="Aulas 14 e 15: análise de parâmetros, simulação Monte Carlo e padronização z." /></div>
         <div className="no-print mb-5 inline-flex rounded-full bg-card p-1 shadow-suave" role="tablist">
           {([["cen", "Cenários"], ["mc", "Monte Carlo"]] as const).map(([k, r]) => <button key={k} role="tab" aria-selected={risco === k} onClick={() => setRisco(k)} className={cn("rounded-full px-5 py-2 text-sm font-bold", risco === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{r}</button>)}
         </div>

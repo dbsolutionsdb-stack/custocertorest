@@ -4,19 +4,21 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { analisarMonteCarlo, classificarReferencia, limitarSimulacoes, monteCarlo, type ResultadoMC } from "@/lib/calculos";
 import { brl, inteiro, n2, pct } from "@/lib/formato";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useEstado } from "./estado";
 import { Cartao, CampoNum, Leitura, Numero, TituloAba } from "./ui";
 import { VerAnalise } from "./explicacoes";
 
 function Histo({ dados, zero }: { dados: ResultadoMC["histResultado"]; zero?: boolean }) {
+  const mobile = useIsMobile();
   const d = dados.map((b) => ({ centro: Math.round(b.centro), contagem: b.contagem, faixa: `${brl(b.inicio)} a ${brl(b.fim)}` }));
   return (
-    <div className="h-72">
+    <div className="h-64 sm:h-72">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={d} barCategoryGap={1}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="centro" type="number" domain={["dataMin", "dataMax"]} tickFormatter={(v: number) => brl(v).replace(",00", "")} tick={{ fontSize: 11 }} />
-          <YAxis tick={{ fontSize: 11 }} />
+          <XAxis dataKey="centro" type="number" domain={["dataMin", "dataMax"]} tickFormatter={(v: number) => mobile ? `R$ ${inteiro(v / 1000)} mil` : brl(v).replace(",00", "")} tick={{ fontSize: 11 }} minTickGap={20} />
+          <YAxis width={mobile ? 30 : 40} tick={{ fontSize: 11 }} />
           <Tooltip labelFormatter={(_l, p) => (p[0]?.payload as { faixa?: string } | undefined)?.faixa ?? ""} formatter={(v: number) => [inteiro(v), "meses"]} />
           <Bar dataKey="contagem" fill="var(--chart-2)" isAnimationActive={false} />
           {zero && <ReferenceLine x={0} stroke="var(--destructive)" strokeWidth={2} label={{ value: "R$ 0", fill: "var(--destructive)", position: "top", fontSize: 12 }} />}
