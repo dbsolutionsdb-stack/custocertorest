@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { absorcao, cenarios, custosFixos, markup, pontoEquilibrio } from "@/lib/calculos";
+import { absorcao, analisarAbsorcao, analisarCenarios, analisarGraficoPE, analisarMonteCarlo, analisarPE, analisarPreco, analisarResumo, cenarios, custosFixos, gerarPlanoAcao, markup, monteCarlo, pontoEquilibrio, REFERENCIAS } from "@/lib/calculos";
 import { brl, inteiro, n2, pct } from "@/lib/formato";
 import { useEstado } from "./estado";
 import { TituloAba } from "./ui";
@@ -31,6 +31,9 @@ export function AbaMemoria() {
   const a0 = ab.linhas[0];
   const pe = pontoEquilibrio(n, mc);
   const cen = cenarios(n, produtos, pCen);
+  const risco = resMC ?? monteCarlo(n, produtos, pMC);
+  const plano = gerarPlanoAcao(n, produtos, risco);
+  const analises = [analisarResumo(n, mc), analisarPreco(n, mc), analisarAbsorcao(n, mc), analisarPE(n, mc), analisarGraficoPE(n, mc), analisarCenarios(n, produtos, pCen), analisarMonteCarlo(risco)];
   const pv = mc.pv;
   return (
     <div className="space-y-6">
@@ -74,6 +77,33 @@ export function AbaMemoria() {
         <Formula f="Fator ~ N(1, σ);  Z = √(−2 ln U₁) · cos(2π U₂)" termos="Box Muller com gerador de semente fixa; fatores negativos truncados em zero; mesmo fator para todos os produtos (mix mantido). Custo = custo variável por unidade." calc={`σ custo ${n2(pMC.dpCusto)}% · σ volume ${n2(pMC.dpVolume)}% · σ preço ${n2(pMC.dpPreco)}% · semente ${pMC.semente} · ${inteiro(pMC.n)} iterações`} />
         <Formula f="Resultado = Receita·fp·fv × (1 − %DV) − CV·fc·fv − CF" termos="Calculado em cada iteração, junto com o PE econômico em valor = CF / MC%." calc={`base: receita ${brl(mc.receita)}, CV ${brl(mc.cvTotal)}, %DV ${pct(pv)}, CF ${brl(cf.economico)}`} />
         <Formula f="P(prejuízo) empírica = nº(resultado < 0) / N;  z = (0 − µ) / σ;  P = Φ(z)" termos="Φ pela função erro (Abramowitz e Stegun 7.1.26)." calc={resMC ? `${inteiro(resMC.prejuizos)} / ${inteiro(resMC.n)} = ${pct(resMC.probEmpirica)};  z = (0 − ${n2(resMC.mu)}) / ${n2(resMC.sigma)} = ${n2(resMC.z)};  Φ(z) = ${pct(resMC.probNormal)}` : "Rode a simulação na aba 6 para ver os números."} />
+      </Secao>
+      <Secao id="mem-analises" titulo="7. Análises automáticas e faixas de referência" aula="Aulas 14, 15 e 16: interpretação para decisão">
+        <div className="mb-5 rounded-2xl bg-muted p-4 text-sm leading-6">
+          <strong className="mb-2 block text-primary">Faixas usadas nas leituras</strong>
+          <p>MC%: abaixo de {pct(REFERENCIAS.mc.baixa)} baixa · de {pct(REFERENCIAS.mc.baixa)} a {pct(REFERENCIAS.mc.adequada)} adequada · acima disso alta.</p>
+          <p>Margem de segurança: abaixo de {pct(REFERENCIAS.seguranca.critica)} crítica · de {pct(REFERENCIAS.seguranca.critica)} a {pct(REFERENCIAS.seguranca.atencao)} atenção · acima disso confortável.</p>
+          <p>Probabilidade de prejuízo: abaixo de {pct(REFERENCIAS.prejuizo.baixo)} baixo risco · de {pct(REFERENCIAS.prejuizo.baixo)} a {pct(REFERENCIAS.prejuizo.moderado)} moderado · acima disso alto.</p>
+          <p>Margem líquida: abaixo de {pct(REFERENCIAS.margemLiquida.baixa)} baixa · de {pct(REFERENCIAS.margemLiquida.baixa)} a {pct(REFERENCIAS.margemLiquida.saudavel)} saudável · acima disso muito boa.</p>
+          <p>CMV: até {pct(REFERENCIAS.cmv.bom)} bom · de {pct(REFERENCIAS.cmv.bom)} a {pct(REFERENCIAS.cmv.atencao)} atenção · acima disso alto.</p>
+        </div>
+        {analises.map((a) => <div key={a.titulo} className="cartao mb-4 rounded-2xl border p-4 last:mb-0"><h3 className="mb-2 font-extrabold text-primary">{a.titulo}</h3>{a.paragrafos.map((texto) => <p key={texto} className="mb-2 text-sm leading-6 last:mb-0">{texto}</p>)}</div>)}
+      </Secao>
+      <Secao id="mem-plano" titulo="8. Plano de ação e regras de priorização" aula="Aplicação integrada das aulas 14, 15 e 16">
+        <div className="mb-5 rounded-2xl bg-muted p-4 text-sm leading-6">
+          <strong className="mb-2 block text-primary">Como as ações são escolhidas</strong>
+          <p>Preço abaixo do sugerido gera reajuste com impacto = diferença de preço × volume × (1 menos percentuais variáveis).</p>
+          <p>CMV acima de {pct(REFERENCIAS.cmv.atencao)} gera revisão de insumos ou ficha técnica. Margem de segurança abaixo de {pct(REFERENCIAS.margemSegurancaAlvo)} calcula as unidades extras para chegar a {pct(REFERENCIAS.margemSegurancaAlvo)}.</p>
+          <p>Probabilidade de prejuízo acima de {pct(REFERENCIAS.prejuizo.baixo)} sugere reserva pelo percentil 5% negativo. Taxa de app acima de {pct(REFERENCIAS.appAlto)} gera ação para o canal próprio, simulando redução de {pct(REFERENCIAS.reducaoAppSimulada)} na taxa média.</p>
+          <p>O produto com maior MC total ganha prioridade no marketing. As ações são ordenadas por prioridade e impacto, com no máximo 7 itens.</p>
+        </div>
+        {plano.map((a, i) => <div key={a.id} className="cartao mb-4 rounded-2xl border p-4 last:mb-0">
+          <h3 className="font-extrabold text-primary">{i + 1}. {a.titulo} · prioridade {a.prioridade}</h3>
+          <p className="mt-2 text-sm leading-6"><strong>Problema: </strong>{a.problema}</p>
+          <p className="mt-1 text-sm leading-6"><strong>Ação: </strong>{a.acao}</p>
+          <p className="mt-1 text-sm leading-6"><strong>Impacto: </strong>{a.impacto === null ? "não calculado" : brl(a.impacto)}{a.impactoTexto ? ` · ${a.impactoTexto}` : ""}</p>
+          <p className="mt-1 text-sm leading-6"><strong>Acompanhar: </strong>{a.indicador}</p>
+        </div>)}
       </Secao>
     </div>
   );

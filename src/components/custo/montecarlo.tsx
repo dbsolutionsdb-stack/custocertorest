@@ -2,10 +2,11 @@ import { Play } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { limitarSimulacoes, monteCarlo, type ResultadoMC } from "@/lib/calculos";
+import { analisarMonteCarlo, classificarReferencia, limitarSimulacoes, monteCarlo, type ResultadoMC } from "@/lib/calculos";
 import { brl, inteiro, n2, pct } from "@/lib/formato";
 import { useEstado } from "./estado";
 import { Cartao, CampoNum, Leitura, Numero, TituloAba } from "./ui";
+import { VerAnalise } from "./explicacoes";
 
 function Histo({ dados, zero }: { dados: ResultadoMC["histResultado"]; zero?: boolean }) {
   const d = dados.map((b) => ({ centro: Math.round(b.centro), contagem: b.contagem, faixa: `${brl(b.inicio)} a ${brl(b.fim)}` }));
@@ -31,7 +32,7 @@ export function AbaMonteCarlo() {
   const nome = negocio.nome || "o negócio";
   return (
     <div className="space-y-6">
-      <TituloAba titulo="Simulação Monte Carlo" sub="Distribuições normais (Box Muller) e padronização z (aulas 14 e 15)." memoria="mem-smc" />
+      <TituloAba titulo="Simulação Monte Carlo" sub="Distribuições normais (Box Muller) e padronização z (aulas 14 e 15)." memoria="mem-smc" acao={<VerAnalise analise={analisarMonteCarlo(r)} />} />
       <Cartao titulo="Parâmetros">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-sm"><span className="mb-1 block font-medium">Nº de simulações (1.000 a 50.000)</span><CampoNum aria-label="Número de simulações" valor={pMC.n} onChange={(v) => setPMC({ ...pMC, n: v })} /></label>
@@ -49,14 +50,14 @@ export function AbaMonteCarlo() {
       {r && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Numero rotulo="Média do resultado (µ)" valor={brl(r.mu)} tom={r.mu >= 0 ? "bom" : "ruim"} />
-            <Numero rotulo="Desvio padrão (σ)" valor={brl(r.sigma)} />
-            <Numero rotulo="Mínimo / Máximo" valor={brl(r.min)} detalhe={`máximo ${brl(r.max)}`} />
-            <Numero rotulo="Percentis 5% / 95%" valor={brl(r.p5)} detalhe={`P95 ${brl(r.p95)}`} />
-            <Numero rotulo="P(prejuízo) pela simulação" valor={pct(r.probEmpirica)} detalhe={`${inteiro(r.prejuizos)} de ${inteiro(r.n)} meses`} tom="destaque" />
-            <Numero rotulo="z = (0 − µ) / σ" valor={n2(r.z)} />
-            <Numero rotulo="P(prejuízo) pela normal Φ(z)" valor={pct(r.probNormal)} tom="destaque" />
-            <Numero rotulo="Semente usada" valor={String(r.semente)} />
+            <Numero rotulo="Média do resultado (µ)" valor={brl(r.mu)} tom={r.mu >= 0 ? "bom" : "ruim"} ajuda={`Soma dos resultados simulados ÷ número de meses. A média atual é ${brl(r.mu)}. Como referência, valores acima de zero indicam lucro médio.`} />
+            <Numero rotulo="Desvio padrão (σ)" valor={brl(r.sigma)} ajuda={`Mede a dispersão dos resultados em reais. Cálculo amostral com divisor N menos 1. O desvio atual é ${brl(r.sigma)}; quanto maior, mais incerto é o mês.`} />
+            <Numero rotulo="Mínimo / Máximo" valor={brl(r.min)} detalhe={`máximo ${brl(r.max)}`} ajuda={`Menor e maior resultado entre os meses simulados. A amplitude atual vai de ${brl(r.min)} a ${brl(r.max)} e mostra os extremos observados.`} />
+            <Numero rotulo="Percentis 5% / 95%" valor={brl(r.p5)} detalhe={`P95 ${brl(r.p95)}`} ajuda={`P5 deixa 5% dos meses nesse valor ou abaixo; P95 deixa 95% nesse valor ou abaixo. O P5 atual é ${brl(r.p5)} e ajuda a dimensionar reserva.`} />
+            <Numero rotulo="P(prejuízo) pela simulação" valor={pct(r.probEmpirica)} selo={classificarReferencia("prejuizo", r.probEmpirica)} detalhe={`${inteiro(r.prejuizos)} de ${inteiro(r.n)} meses`} tom="destaque" ajuda={`Cálculo: meses com resultado negativo ÷ meses simulados. ${classificarReferencia("prejuizo", r.probEmpirica).leitura}`} />
+            <Numero rotulo="z = (0 − µ) / σ" valor={n2(r.z)} ajuda={`Padronização da distância entre a média e zero. Cálculo: zero menos média, dividido pelo desvio. O z atual é ${n2(r.z)}; valores positivos indicam média no prejuízo.`} />
+            <Numero rotulo="P(prejuízo) pela normal Φ(z)" valor={pct(r.probNormal)} selo={classificarReferencia("prejuizo", r.probNormal)} tom="destaque" ajuda={`Probabilidade acumulada da normal até z. ${classificarReferencia("prejuizo", r.probNormal).leitura} Compare com a probabilidade empírica de ${pct(r.probEmpirica)}.`} />
+            <Numero rotulo="Semente usada" valor={String(r.semente)} ajuda={`Número que inicia o sorteio. A semente ${r.semente} permite repetir exatamente os mesmos meses simulados em sala.`} />
           </div>
           <Leitura>Em {inteiro(r.n)} meses simulados, {nome} teve prejuízo em <strong>{pct(r.probEmpirica)}</strong> deles. Pela aproximação normal, z = {n2(r.z)}, o que corresponde a <strong>{pct(r.probNormal)}</strong> de probabilidade.</Leitura>
           <div className="grid gap-6 lg:grid-cols-2">

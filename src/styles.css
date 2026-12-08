@@ -31,6 +31,7 @@
 
 @theme inline {
   --color-positivo: var(--positivo);
+  --color-atencao: var(--atencao);
   --color-informativo: var(--informativo);
   --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
@@ -103,6 +104,7 @@
   --input: #DDE0E8;
   --ring: oklch(0.47 0.17 29);
   --positivo: oklch(0.52 0.13 150);
+  --atencao: oklch(0.58 0.15 75);
   --informativo: oklch(0.5 0.13 250);
   --chart-1: oklch(0.47 0.17 29);
   --chart-2: oklch(0.42 0.05 250);
@@ -140,6 +142,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
+  --atencao: oklch(0.75 0.15 80);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -172,6 +175,11 @@
   body { background: white; font-size: 11pt; }
   .cartao { break-inside: avoid; box-shadow: none; }
   @page { size: A4; margin: 14mm; }
+}
+@media print {
+  body.imprimir-plano .ocultar-no-plano { display: none !important; }
+  body.imprimir-plano .so-print { display: none !important; }
+  body.imprimir-plano #sec-plano { display: block !important; }
 }
 .so-print { display: none; }
 body { font-variant-numeric: tabular-nums; }

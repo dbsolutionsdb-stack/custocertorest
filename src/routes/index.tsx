@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Calculator, FileText, Home, Printer, type LucideIcon } from "lucide-react";
+import { Calculator, FileText, Home, ListChecks, Printer, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EstadoProvider, useEstado, type Aba } from "@/components/custo/estado";
 import { TelaInicio } from "@/components/custo/inicio";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/")({
   component: () => <EstadoProvider><App /></EstadoProvider>,
 });
 
-const telas: [Aba, string, LucideIcon][] = [["inicio", "Início", Home], ["painel", "Painel", Calculator], ["memoria", "Memória de cálculo", FileText]];
+const telas: [Aba, string, LucideIcon, string?][] = [["inicio", "Início", Home], ["painel", "Painel", Calculator], ["painel", "Plano de ação", ListChecks, "sec-plano"], ["memoria", "Memória de cálculo", FileText]];
 
 function imprimir(irPara: (a: Aba) => void, aba: Aba) {
   if (aba !== "memoria") irPara("memoria");
@@ -41,9 +41,9 @@ function App() {
       <aside className="no-print fixed inset-y-0 left-0 z-30 flex w-56 flex-col border-r bg-card px-3 py-5">
         <div className="px-3"><Logo /></div>
         <nav className="mt-8 space-y-1" aria-label="Telas">
-          {telas.map(([id, r, I]) => (
-            <button key={id} onClick={() => irPara(id)} aria-current={aba === id || (id === "painel" && aba === "assistente") ? "page" : undefined}
-              className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition", aba === id || (id === "painel" && aba === "assistente") ? "bg-primary-suave text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+          {telas.map(([id, r, I, ancora]) => (
+            <button key={r} onClick={() => irPara(id, ancora)} aria-current={aba === id && !ancora || (id === "painel" && aba === "assistente" && !ancora) ? "page" : undefined}
+              className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition", aba === id && !ancora || (id === "painel" && aba === "assistente" && !ancora) ? "bg-primary-suave text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
               <I className="size-5" />{r}
             </button>
           ))}
