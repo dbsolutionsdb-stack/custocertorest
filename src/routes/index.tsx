@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Calculator, FileText, Home, ListChecks, Menu, Printer, type LucideIcon } from "lucide-react";
+import { Calculator, FileText, History, Home, ListChecks, Menu, Printer, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { EstadoProvider, useEstado, type Aba } from "@/components/custo/estado";
@@ -8,6 +8,7 @@ import { TelaInicio } from "@/components/custo/inicio";
 import { TelaAssistente } from "@/components/custo/assistente";
 import { TelaPainel } from "@/components/custo/painel";
 import { AbaMemoria } from "@/components/custo/memoria";
+import { TelaHistorico } from "@/components/custo/historico";
 import { Guia } from "@/components/custo/guia";
 import { Logo } from "@/components/custo/logo";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/")({
   component: () => <EstadoProvider><App /></EstadoProvider>,
 });
 
-const telas: [Aba, string, LucideIcon, string?][] = [["inicio", "Início", Home], ["painel", "Painel", Calculator], ["painel", "Plano de ação", ListChecks, "sec-plano"], ["memoria", "Memória de cálculo", FileText]];
+const telas: [Aba, string, LucideIcon, string?][] = [["inicio", "Início", Home], ["painel", "Painel", Calculator], ["painel", "Plano de ação", ListChecks, "sec-plano"], ["memoria", "Memória de cálculo", FileText], ["historico", "Histórico", History]];
 
 function imprimir(irPara: (a: Aba) => void, aba: Aba) {
   if (aba !== "memoria") irPara("memoria");
@@ -88,6 +89,7 @@ function App() {
           {aba === "assistente" && <TelaAssistente />}
           {aba === "painel" && <TelaPainel />}
           {aba === "memoria" && <AbaMemoria />}
+          {aba === "historico" && <TelaHistorico />}
         </main>
       </div>
     </div>

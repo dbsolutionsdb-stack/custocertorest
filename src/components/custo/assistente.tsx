@@ -20,7 +20,7 @@ const ajudaPercentuais = {
 };
 
 export function TelaAssistente() {
-  const { negocio: n, setNegocio, produtos, setProdutos, irPara } = useEstado();
+  const { negocio: n, setNegocio, produtos, setProdutos, irPara, salvarHistorico } = useEstado();
   const [passo, setPasso] = useState(1);
   const set = (patch: Partial<Negocio>) => setNegocio({ ...n, ...patch });
   const setLinha = (id: string, patch: Partial<Negocio["custosFixos"][number]>) => set({ custosFixos: n.custosFixos.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
@@ -87,7 +87,7 @@ export function TelaAssistente() {
           </Cartao>
           <div className="grid grid-cols-2 gap-3">
             <Button size="lg" variant="outline" className="w-full px-3" onClick={() => setPasso(1)}><ArrowLeft className="size-4" /> Voltar</Button>
-            <Button size="lg" className="w-full px-3" onClick={() => irPara("painel")}><Calculator className="size-4" /> Calcular</Button>
+            <Button size="lg" className="w-full px-3" onClick={() => { salvarHistorico(); irPara("painel"); }}><Calculator className="size-4" /> Calcular</Button>
           </div>
         </>
       )}

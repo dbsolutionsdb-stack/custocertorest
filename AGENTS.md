@@ -34,3 +34,4 @@ use the editor.
 - No backend/login/DB: state in React context (src/components/custo/estado.tsx), persisted to localStorage in try/catch — course requirement.
 - Single route (/) with in-app screens (inicio, assistente, painel, memoria) held in context state; the print button opens the Memória screen, opens every <details> section and prints it — whole memory prints at once.
 - Monte Carlo uses a seeded PRNG (mulberry32) + Box-Muller — reproducible classroom results.
+- History screen (src/components/custo/historico.tsx): snapshots of negocio+produtos in localStorage key custocerto:historico, saved on Calcular or manually, max 50.
