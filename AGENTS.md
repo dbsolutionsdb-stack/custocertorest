@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## CustoCerto
+- All formulas live as pure functions in src/lib/calculos.ts; tabs and the Memória de Cálculo import them — so displayed results and the memory always match.
+- No backend/login/DB: state in React context (src/components/custo/estado.tsx), persisted to localStorage in try/catch — course requirement.
+- Single route (/) with in-page tabs; printing uses .no-print/.so-print classes in src/styles.css and prints the active tab — keeps print layout simple.
+- Monte Carlo uses a seeded PRNG (mulberry32) + Box-Muller — reproducible classroom results.
